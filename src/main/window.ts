@@ -3,10 +3,10 @@
 
 import { BrowserWindow, app, dialog, nativeImage, net, nativeTheme, shell, type WebContents } from 'electron'
 import path from 'path'
-import fs from 'fs'
 import { provider } from './providers'
 import { chooseProvider, chooserUrl, parseChoice } from './first-run'
 import { openAttachment } from './attachment-open'
+import { setupDownloads } from './downloads'
 import { showErrorPage, classifyLoadError, sanitizeUrlForLog, NET_ERROR } from './error-page'
 import { loadPreferences } from './preferences'
 import { darkAwareBackground } from './theme-css'
@@ -184,21 +184,9 @@ export async function createWindow(options: { chooser?: boolean } = {}): Promise
     return { action: 'deny' }
   })
 
-  // Save downloads straight to the Downloads folder (no save dialog), keeping
-  // the name and adding "(2)" etc. rather than overwriting an existing file
-  contents.session.on('will-download', (_event, item) => {
-    const dir = app.getPath('downloads')
-    const ext = path.extname(item.getFilename())
-    const base = path.basename(item.getFilename(), ext)
-    let target = path.join(dir, item.getFilename())
-    for (let n = 2; fs.existsSync(target); n++) {
-      target = path.join(dir, `${base} (${n})${ext}`)
-    }
-    item.setSavePath(target)
-    item.once('done', (_e, state) => {
-      console.info('Download finished:', state, path.basename(target))
-    })
-  })
+  // Downloads: saved to the Downloads folder, with progress on the taskbar,
+  // a panel in the window and a notification when done (see downloads.ts)
+  setupDownloads(() => (mainWindow && !mainWindow.isDestroyed() ? mainWindow : null))
 
   // A link that would navigate the main window to another site opens in the browser.
   // The first-run chooser's links are caught here and save the choice.
