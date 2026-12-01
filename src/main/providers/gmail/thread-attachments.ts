@@ -44,15 +44,20 @@ export async function fetchThreadFiles(session: Session, threadId: string): Prom
 
 /**
  * Pull the file entries out of the print-view HTML.
- * Each entry is a link with view=att and attid, followed closely by the bold file
- * name and the size. Matches are limited to a short distance so body links to
- * inline images are not picked up.
+ * Each entry is a link with view=att and attid, followed by the bold file name
+ * and the size. Image attachments have a thumbnail <img> between the link and
+ * the name, so the gap allows for it, but it may not cross another link. Each
+ * segment stops at the end of its message, so links in the next message's body
+ * (inline images) are not picked up.
  */
 export function parseThreadFiles(html: string): ThreadFile[] {
   const out: ThreadFile[] = [];
   const seen = new Set<string>();
-  const segments = html.split('<table class="att"').slice(1);
-  const entry = /href="([^"]*?view=att[^"]*?)"[\s\S]{0,300}?<b>([\s\S]*?)<\/b>\s*<br\s*\/?>\s*([^<]*)/g;
+  const segments = html
+    .split('<table class="att"')
+    .slice(1)
+    .map((segment) => segment.split(/<hr\b|class="message"/)[0]);
+  const entry = /href="([^"]*?view=att[^"]*?)"(?:(?!href=)[\s\S]){0,1200}?<b>([\s\S]*?)<\/b>\s*<br\s*\/?>\s*([^<]*)/g;
 
   for (const segment of segments) {
     let m: RegExpExecArray | null;
@@ -60,8 +65,11 @@ export function parseThreadFiles(html: string): ThreadFile[] {
     while ((m = entry.exec(segment)) !== null) {
       const href = decodeEntities(m[1]);
       const attid = (href.match(/[?&]attid=([^&]+)/) || [])[1];
-      if (!attid || seen.has(attid)) continue;
-      seen.add(attid);
+      // attid numbers restart in each message (0.1, 0.2...), so the message id is part of the key
+      const messageId = (href.match(/[?&]th=([^&]+)/) || [])[1] || '';
+      const key = `${messageId}/${attid}`;
+      if (!attid || seen.has(key)) continue;
+      seen.add(key);
       out.push({
         name: decodeEntities(m[2].replace(/<wbr\s*\/?>/gi, '').replace(/<[^>]+>/g, '')).trim(),
         size: decodeEntities(m[3]).trim(),
