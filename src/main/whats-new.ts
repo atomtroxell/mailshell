@@ -9,6 +9,11 @@ import { decideWhatsNew, type WhatsNewNotes } from './whats-new-core';
 
 // Add an entry here for each release, with the version exactly as in package.json.
 export const WHATS_NEW: WhatsNewNotes = {
+  '0.2.0-beta.4': [
+    "Downloads show their progress. A small panel in the corner shows the file, how far along it is and the time left, with Open and Show in folder buttons when it's done. The taskbar button shows progress too.",
+    "If MailShell is in the background when a download finishes, you get a notification.",
+    "The attachment bar could miss files when more than one message in a conversation had attachments. It now lists every file.",
+  ],
   '0.2.0-beta.3': [
     "I fixed the taskbar icon. It had turned into Electron's default icon.",
     "Help > What's New shows these notes any time. Before, they only came up once after an update.",
