@@ -9,6 +9,11 @@ import { decideWhatsNew, type WhatsNewNotes } from './whats-new-core';
 
 // Add an entry here for each release, with the version exactly as in package.json.
 export const WHATS_NEW: WhatsNewNotes = {
+  '0.2.0-beta.5': [
+    "New option: Newest message first. Turn it on in Settings and an open Gmail conversation shows the latest message at the top, with Reply and Forward right under it.",
+    "Tab and screen readers follow the new order too, so keyboard focus moves top to bottom the way the messages appear.",
+    "With it on, the attachment bar lists the newest files first.",
+  ],
   '0.2.0-beta.4': [
     "Downloads show their progress. A small panel in the corner shows the file, how far along it is and the time left, with Open and Show in folder buttons when it's done. The taskbar button shows progress too.",
     "If MailShell is in the background when a download finishes, you get a notification.",
