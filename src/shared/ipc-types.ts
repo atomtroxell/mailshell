@@ -5,6 +5,7 @@
 
 export interface Preferences {
   gmailCSSEnabled: boolean;
+  gmailNewestFirst: boolean;
   mailProvider: 'gmail' | 'exchange' | null;
   autoUpdateStyles: boolean;
   autoUpdateApp: boolean;

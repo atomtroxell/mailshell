@@ -4,6 +4,8 @@ import * as path from 'path';
 
 export interface Preferences {
   gmailCSSEnabled: boolean;
+  /** Show the newest message at the top of an open Gmail conversation. */
+  gmailNewestFirst: boolean;
   /** Which mail service to open. null until the user has answered the first-run question. */
   mailProvider: 'gmail' | 'exchange' | null;
   /** Check for new Gmail styles on a schedule and apply them when they change. */
@@ -19,6 +21,7 @@ export interface Preferences {
 
 export const DEFAULT_PREFERENCES: Preferences = {
   gmailCSSEnabled: true,
+  gmailNewestFirst: false,
   mailProvider: null,
   autoUpdateStyles: true,
   autoUpdateApp: true,

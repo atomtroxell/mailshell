@@ -187,7 +187,9 @@ function renderInPage(
 
   const strip = document.createElement('div');
   strip.className = 'ms-att-strip';
-  for (const item of items) {
+  // Match the conversation: newest files first when "Newest message first" is on
+  const ordered = document.documentElement.dataset.msNewestFirst ? [...items].reverse() : items;
+  for (const item of ordered) {
     const chip = document.createElement('button');
     chip.className = 'ms-att-chip';
     chip.type = 'button';

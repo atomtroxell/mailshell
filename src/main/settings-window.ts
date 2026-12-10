@@ -179,6 +179,11 @@ ${THEME_VARS}
       <span>Enable Gmail UI presets</span>
     </label>
     <p class="help-text" style="margin-left: 32px;">Applies CSS improvements for cleaner, more readable Gmail interface</p>
+    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 8px; margin: 0;">
+      <input type="checkbox" id="gmailNewestFirst" style="cursor: pointer;" />
+      <span>Newest message first</span>
+    </label>
+    <p class="help-text" style="margin-left: 32px;">Shows the latest message at the top of a conversation, with Reply and Forward under it</p>
   </section>`
       : ''
   }
@@ -233,6 +238,8 @@ ${THEME_VARS}
         const prefs = await preferences.get();
         const gmailToggle = document.getElementById('gmailCSSEnabled');
         if (gmailToggle) gmailToggle.checked = prefs.gmailCSSEnabled;
+        const newestFirst = document.getElementById('gmailNewestFirst');
+        if (newestFirst) newestFirst.checked = prefs.gmailNewestFirst === true;
         const styleUpdates = document.getElementById('autoUpdateStyles');
         if (styleUpdates) styleUpdates.checked = prefs.autoUpdateStyles !== false;
         const appUpdatesBox = document.getElementById('autoUpdateApp');
@@ -263,6 +270,17 @@ ${THEME_VARS}
         showSuccess(e.target.checked ? 'Gmail UI presets enabled' : 'Gmail UI presets disabled');
       } catch (error) {
         showError(\`Failed to update Gmail CSS setting: \${error.message}\`);
+      }
+    });
+
+    // Handle newest-message-first toggle
+    const newestFirstInput = document.getElementById('gmailNewestFirst');
+    if (newestFirstInput) newestFirstInput.addEventListener('change', async (e) => {
+      try {
+        await preferences.set('gmailNewestFirst', e.target.checked);
+        showSuccess(e.target.checked ? 'Newest message first' : 'Oldest message first');
+      } catch (error) {
+        showError(\`Failed to update message order: \${error.message}\`);
       }
     });
 

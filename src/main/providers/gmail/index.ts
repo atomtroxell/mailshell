@@ -6,6 +6,7 @@
 import type { MailProvider } from '../types'
 import type { ComposeFields } from '../../mailto'
 import { applyGmailCSS } from './css'
+import { applyNewestFirst } from './newest-first'
 import { refreshAttachmentPanel, watchOpenThread } from './attachment-panel'
 
 const MAIL_HOST = 'mail.google.com'
@@ -107,5 +108,8 @@ export const gmail: MailProvider = {
   async applyLook(contents, prefs) {
     // gmailCSSEnabled defaults to true if not set
     await applyGmailCSS(contents, prefs.gmailCSSEnabled !== false)
+    await applyNewestFirst(contents, prefs.gmailNewestFirst === true)
+    // Redraw the attachment bar so its order matches the setting
+    void refreshAttachmentPanel(contents)
   },
 }

@@ -7,6 +7,7 @@ import { getRefreshToken, clearRefreshToken } from './auth/token-store';
  */
 const PREFERENCE_CHECKS = {
   gmailCSSEnabled: (value: unknown): boolean => typeof value === 'boolean',
+  gmailNewestFirst: (value: unknown): boolean => typeof value === 'boolean',
   mailProvider: (value: unknown): boolean => value === 'gmail' || value === 'exchange',
   autoUpdateStyles: (value: unknown): boolean => typeof value === 'boolean',
   autoUpdateApp: (value: unknown): boolean => typeof value === 'boolean',
@@ -224,8 +225,8 @@ export const setupIPC = (window: BrowserWindow): void => {
       Object.assign(prefs, { [key]: value });
       await savePreferences(prefs);
 
-      // Apply the presets switch to the open mail page immediately.
-      if (key === 'gmailCSSEnabled' && mainWindow) {
+      // Apply the Gmail look switches to the open mail page immediately.
+      if ((key === 'gmailCSSEnabled' || key === 'gmailNewestFirst') && mainWindow) {
         await provider.applyLook(mainWindow.webContents, prefs);
       }
 
